@@ -36,9 +36,9 @@ class istr():
     def unpack(self) -> str:
         return (self.word or "")
 
-start_word = istr(r"\begin{document}")
-end_word = istr(r"\end{document}")
-interval = istr("")
+_start_word = istr(r"\begin{document}")
+_end_word = istr(r"\end{document}")
+_interval = istr("")
 artical_set = istr(r"\documentclass[12pt]{article}")
 
 
@@ -96,16 +96,19 @@ class Word():
         
         return self
     
-    def pack(self) -> str:
+    def unpack(self) -> str:
         s = (artical_set 
              + self.include_word
+             + _interval
              + self.outer_front
-             + start_word 
+             + _interval
+             + _start_word 
              + self.inner_front_word
              + (istr(r"\maketitle") if self.maketitle else istr())
-             + interval
+             + _interval
              + self.inner_back_word 
-             + end_word 
+             + _end_word 
+             + _interval
              + self.help_word
              )
         return s.unpack()
@@ -133,47 +136,13 @@ auto_include = Word.use_package([
     ])
 lua_cjk = (Word.use_package(["luatexja-fontspec"]))
 minted = (Word.use_package(["minted"]))
-bib_include = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
-               + Word(
-                   outer_front=istr(r"\addbibresource{references.bib}"),
-                   inner_back_word=istr(r"\printbibliography[title={references}]"),
-                   help_word=istr("% [BibLaTeX 提示] 引用請用 \\parencite{key} 或 \\textcite{key}"),
-                   ))
+bib = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
+        + Word(
+            outer_front=istr(r"\addbibresource{references.bib}"),
+            inner_back_word=istr(r"\printbibliography[title={references}]"),
+            help_word=istr("% [BibLaTeX 提示] 引用請用 \\parencite{key} 或 \\textcite{key}"),
+            ))
 
-start_word_o = r"\begin{document}"
-end_word_o = r"\end{document}"
-interval_o = "\n"*2
-artical_set_o = r"\documentclass[12pt]{article}"
-
-include_word = r"""\documentclass[12pt]{article}
-\usepackage[a4paper,margin=2cm]{geometry}
-\usepackage{setspace}
-\usepackage{indentfirst}
-\usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{booktabs}
-\usepackage{threeparttable}
-\usepackage{subcaption}
-\usepackage{float}
-\usepackage{enumitem}
-\usepackage{titlesec}
-\usepackage{hyperref}
-\usepackage{zhnumber}
-\usepackage{graphbox}
-\usepackage{array}"""
-
-lua_cjk_o = r"\usepackage{luatexja-fontspec}"
-
-bib_include = r"""\usepackage[backend=biber, style=apa]{biblatex} 
-\addbibresource{references.bib}"""
-
-bib_print = r"\printbibliography[title={references}]"
-
-
-
-
-minted = r"\usepackage{minted}"
 def latexmkrc(minted: bool):
     s = f"-shell-escape" if minted else ""
     return fr"""#

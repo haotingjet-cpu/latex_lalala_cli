@@ -181,26 +181,18 @@ class TexProject():
     def _create_tex(self):
         from . import  tex
         tex_path = self.path / "main.tex"
+        
+        s = tex.auto_include + tex.lua_cjk
+        if self.data.bib:
+            s += tex.bib
+        if self.data.minted:
+            s += tex.minted
+        if not (self.data.author is None):
+            s += tex.author(self.data.author)
+        s += tex.date(self.data.date)
 
         with tex_path.open(mode="w", encoding="utf-8") as f:
-            f.write(tex.include_word + "\n")
-            f.write(tex.lua_cjk + "\n")
-            if self.data.bib:
-                f.write(tex.bib_include + "\n")
-            if self.data.minted:
-                f.write(tex.minted + "\n")
-            if not (self.data.author is None):
-                f.write("\n")
-                f.write(tex.author(self.data.author))
-                f.write("\n")
-            f.write(tex.date(self.data.date))  
-            
-            f.write(tex.interval_o)
-            f.write(tex.start_word_o+ "\n")
-            f.write(tex.interval_o)
-            if self.data.bib:
-                f.write(tex.bib_print+ "\n")
-            f.write(tex.end_word_o + "\n")
+            f.write(s.unpack())
     
     @Result.safe(err_msg=True)
     def _create_latexmkrc(self):
