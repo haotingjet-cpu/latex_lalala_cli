@@ -40,8 +40,8 @@ class ProjectData():
         
         print("project:")
         print(tab + f"name:       {self.name}")
-        print(tab + f"date:       {self.date if self.date is not None else datetime.now().date()}")
-        print(tab + f"author:     {self.author if self.author is not None else "unidentify"}")
+        print(tab + f"date:       {self.date if self.date else datetime.now().date()}")
+        print(tab + f"author:     {self.author if self.author else "unknown"}")
         print(tab + f"compilor:   {self.compiler}")
         print(tab + f"has .bib:   {self._bool_to_yes(self.bib)}")
         print(tab + f"has image:  {self._bool_to_yes(self.image)}")
@@ -125,7 +125,7 @@ class RunArg():
                 def has_pygments() -> bool:
                     import shutil
                     import importlib.util
-                    return (shutil.which("pygmentize") is not None) and (importlib.util.find_spec("pygments") is not None)
+                    return bool(shutil.which("pygmentize")) and bool(importlib.util.find_spec("pygments"))
                 check[i] = False
                 if has_pygments().q():
                     self.data.minted = True

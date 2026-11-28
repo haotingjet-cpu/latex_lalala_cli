@@ -3,8 +3,16 @@
 一個用於快速建立 latex 專案的小工具
 
 ## 環境要求
-目前只允許在 linux 中使用
-- python >= 3.11
+- python >= 3.12
+- latex compiler
+所有系統皆可以使用，但windows、mac用戶要注意是否有裝 latexmk。
+### windows
+[官方網頁](https://strawberryperl.com/) 
+* 使用`MikTex`: 進入 `MiKTeX Console`後搜尋`latexmk`安裝
+* 使用`TeX Live`: cmd` 執行 `tlmgr install latexmk`
+### Mac
+* 使用 `MacTeX`: 預設有裝
+* 使用 `BasicTeX`: `sudo tlmgr update --self && sudo tlmgr install latexmk`
 
 如果可能會使用 `minted` 渲染程式碼，需要
 - pygmentize

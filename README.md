@@ -3,8 +3,19 @@
 A lightweight CLI tool for quickly scaffolding LaTeX projects.
 
 ## Requirements
-Currently supported on **Linux** only.
-- Python >= 3.11
+- Python >= 3.12
+- LaTeX compiler
+
+Compatible with all operating systems, though Windows and macOS users should ensure that `latexmk` is installed.
+
+### Windows
+[Official Website](https://strawberryperl.com/) 
+* Using `MiKTeX`: Open the `MiKTeX Console`, search for `latexmk`, and install it.
+* Using `TeX Live`: Run `tlmgr install latexmk` in `cmd`.
+
+### macOS
+* Using `MacTeX`: Installed by default.
+* Using `BasicTeX`: `sudo tlmgr update --self && sudo tlmgr install latexmk`
 
 If you plan to use `minted` for syntax highlighting, you will also need:
 - `pygmentize`
