@@ -1,3 +1,4 @@
+[English](./README.md) | **繁體中文**
 # latex_lalala_cli
 一個用於快速建立 latex 專案的小工具
 
