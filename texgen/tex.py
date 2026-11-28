@@ -15,10 +15,8 @@ class istr():
         return cls(fr"\author{{{name}}}")
     
     @classmethod
-    def date(cls, date: str | None) -> Self:
-        if date is None:
-            date = r"\today"
-        return cls(fr"\date{{{date}}}")
+    def date(cls, date: str) -> Self:
+        return cls(rf"\date{{{date}}}")
     
     @classmethod
     def title(cls, text: str) -> Self:
@@ -85,23 +83,22 @@ class Word():
     
     @classmethod
     def use_package(cls, packages: list[_include_type ], behind=False) -> Self:
-        include = IncludesType()
         if behind:
             return cls(include_word=IncludesType(behind_include=list(packages)))
         else:
             return cls(include_word=IncludesType(include=list(packages)))
 
     @classmethod
-    def date(cls, date: str | None = None) -> Self:
-        return  cls(outer_front = istr.date(date), maketitle = True)
+    def date(cls, date: str, maketitle=True) -> Self:
+        return  cls(outer_front = istr.date(date), maketitle = maketitle)
     
     @classmethod
-    def author(cls, name: str) -> Self:
-        return cls(outer_front=istr.author(name), maketitle = True)
+    def author(cls, name: str, maketitle=True) -> Self:
+        return cls(outer_front=istr.author(name), maketitle = maketitle)
     
     @classmethod
-    def title(cls, text: str) -> Self:
-        return cls(outer_front=istr.title(text), maketitle=True)
+    def title(cls, text: str, maketitle=True) -> Self:
+        return cls(outer_front=istr.title(text), maketitle=maketitle)
 
     
     def __add__(self, other: Self) -> Self:

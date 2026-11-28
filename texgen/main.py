@@ -13,7 +13,7 @@ def main() -> Result[None, str]:
 
     act = arg.pop(0)
     if act == "new":
-        run_arg = RunArg(arg=arg).process().q()
+        run_arg = RunArg(arg=arg).process().q().check_p_to_defalt().q()
         if run_arg.to_display:
             run_arg.display()
         if run_arg.need:
@@ -30,9 +30,11 @@ class ProjectData():
     compiler: str = "lualatex"
     author:  None | str = None
     date:    None | str = None
+    title:   None | str = None
     bib:     bool = False
     minted:  bool = False
     image:   bool = True
+    make_title: bool = True
     
     def display(self) -> None:
         from datetime import datetime
@@ -42,6 +44,7 @@ class ProjectData():
         print(tab + f"name:       {self.name}")
         print(tab + f"date:       {self.date if self.date else datetime.now().date()}")
         print(tab + f"author:     {self.author if self.author else "unknown"}")
+        print(tab + f"title:     {self.title if self.title else "unknown"}")
         print(tab + f"compilor:   {self.compiler}")
         print(tab + f"has .bib:   {self._bool_to_yes(self.bib)}")
         print(tab + f"has image:  {self._bool_to_yes(self.image)}")
@@ -55,6 +58,8 @@ class RunArg():
     def __init__(self, arg: list[str]) -> None:
         self._arg = arg
         self.need = True
+        self.has_athor_date = False
+        self.has_title = False
         self.to_display = True
         self.data = ProjectData()
     
@@ -86,6 +91,9 @@ class RunArg():
             elif self._arg[i] == "-b" or self._arg[i] == "--bib":
                 self.data.bib = True
                 check[i] = False
+            elif self._arg[i] == "-nm":
+                self.data.make_title = False
+                check[i] = False
             
             elif self._arg[i] == "-ni":
                 self.data.image = False
@@ -107,14 +115,25 @@ class RunArg():
                 if not (i + 1 < arg_len):
                     return Result.Err("author 名稱漏寫")
                 else:
+                    self.has_athor_date = True
                     check[i] = False
                     check[i+1]=False
                     self.data.author = self._arg[i + 1]
+                    i += 1
+            elif self._arg[i] == "-t" or self._arg[i] == "--title":
+                if not (i + 1 < arg_len):
+                    return Result.Err("title 名稱漏寫")
+                else:
+                    self.has_title = True
+                    check[i] = False
+                    check[i+1]=False
+                    self.data.title = self._arg[i + 1]
                     i += 1
             elif self._arg[i] == "-d" or self._arg[i] == "--date":
                 if not (i + 1 < arg_len):
                     return Result.Err("date 未提供")
                 else:
+                    self.has_athor_date = True
                     check[i] = False
                     check[i+1]=False
                     self.data.date = self._arg[i + 1]
@@ -150,15 +169,27 @@ class RunArg():
         
         return Result.Ok(self)
 
+    @Result.catch
+    def check_p_to_defalt(self) -> Result[Self, str]:
+        if self.data.date == "today":
+            self.data.date = r"\today"
+        if self.data.make_title:
+            if self.has_athor_date:
+                if not self.has_title:
+                    return Result.Err("指定時間或作者後必定要指定 title")
+        return Result.Ok(self)
+    
     def help_string(self) -> str:
         
         return """help:
     -q : 靜默執行
     -ni: 不生成 image 資料夾
+    -nm: 不生成預設 title page
     -b, --bib:  建立 bib 檔案
     -n, --name: 指定資料夾名稱
     -h, --help: 取得指令說明
     -d, --date: 指定日期, 預設 `\\today`
+    -t, --title :   指定專案標題
     -a, --author:   指定作者名稱
     -m, --minted:   使用 minted 套件
     -c, --compiler: 指定編譯器(尚未實作)"""
@@ -187,9 +218,12 @@ class TexProject():
             s += tex.bib
         if self.data.minted:
             s += tex.minted
-        if not (self.data.author is None):
-            s += tex.author(self.data.author)
-        s += tex.date(self.data.date)
+        if self.data.author is not None:
+            s += tex.author(self.data.author, self.data.make_title)
+        if self.data.title is not None:
+            s += tex.title(self.data.title, self.data.make_title)
+        if self.data.date is not None:
+            s += tex.date(self.data.date, self.data.make_title)
 
         with tex_path.open(mode="w", encoding="utf-8") as f:
             f.write(s.unpack())
