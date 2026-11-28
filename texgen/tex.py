@@ -1,5 +1,5 @@
-from dataclasses import dataclass
-from typing import Self, overload
+from dataclasses import dataclass, field
+from typing import Self, TypeAlias
 
 class istr():
     def __init__(self, word=None) -> None:
@@ -41,11 +41,42 @@ _end_word = istr(r"\end{document}")
 _interval = istr("")
 artical_set = istr(r"\documentclass[12pt]{article}")
 
-
+_include_type: TypeAlias = str | tuple[str, str]
+@dataclass
+class IncludesType():
+    include: list[_include_type] = field(default_factory=list)
+    behind_include: list[_include_type] = field(default_factory=list)
+    
+    def __add__(self, other: Self) -> Self:
+        return self.__class__(
+            include=self.include + other.include,
+            behind_include = self.behind_include + other.behind_include
+            )
+    
+    @staticmethod
+    def _keep_last_by_key(items: list[_include_type]):
+        dedup_map: dict[str, _include_type] = {}
+        for item in reversed(items):
+            key = item[0] if isinstance(item, tuple) else item
+            if key not in dedup_map:
+                dedup_map[key] = item
+        return list(dedup_map.values())[::-1]
+    
+    def unpack(self) -> istr:
+        package = self._keep_last_by_key(self.include + self.behind_include)
+        
+        include = istr()
+        for opt in package:
+            if isinstance(opt, str):
+                include += istr.use_package(opt)
+            else:
+                include += istr.use_package(opt[0], opt[1])
+                
+        return include
 
 @dataclass
 class Word():
-    include_word: istr = istr()
+    include_word: IncludesType = field(default_factory=IncludesType)
     outer_front: istr = istr()
     inner_front_word:istr = istr()
     inner_back_word: istr = istr()
@@ -53,14 +84,12 @@ class Word():
     maketitle: bool = False
     
     @classmethod
-    def use_package(cls, package: list[str | tuple[str, str | None]]) -> Self:
-        include = istr()
-        for opt in package:
-            if isinstance(opt, str):
-                include += istr.use_package(opt)
-            else:
-                include += istr.use_package(opt[0], opt[1])
-        return cls(include_word=include)
+    def use_package(cls, packages: list[_include_type ], behind=False) -> Self:
+        include = IncludesType()
+        if behind:
+            return cls(include_word=IncludesType(behind_include=list(packages)))
+        else:
+            return cls(include_word=IncludesType(include=list(packages)))
 
     @classmethod
     def date(cls, date: str | None = None) -> Self:
@@ -98,7 +127,7 @@ class Word():
     
     def unpack(self) -> str:
         s = (artical_set 
-             + self.include_word
+             + self.include_word.unpack()
              + _interval
              + self.outer_front
              + _interval
@@ -129,11 +158,11 @@ auto_include = Word.use_package([
     "subcaption",
     "float",
     "enumitem",
-    "hyperref",
     "zhnumber",
     "graphbox",
     "array"
-    ])
+    ]) + Word.use_package(["hyperref"], behind=True)
+
 lua_cjk = (Word.use_package(["luatexja-fontspec"]))
 minted = (Word.use_package(["minted"]))
 bib = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
