@@ -132,6 +132,7 @@ auto_include = Word.use_package([
     "array"
     ])
 lua_cjk = (Word.use_package(["luatexja-fontspec"]))
+minted = (Word.use_package(["minted"]))
 bib_include = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
                + Word(
                    outer_front=istr(r"\addbibresource{references.bib}"),
