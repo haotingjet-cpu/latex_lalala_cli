@@ -195,12 +195,12 @@ class TexProject():
                 f.write("\n")
             f.write(tex.date(self.data.date))  
             
-            f.write(tex.interval)
-            f.write(tex.start_word+ "\n")
-            f.write(tex.interval)
+            f.write(tex.interval_o)
+            f.write(tex.start_word_o+ "\n")
+            f.write(tex.interval_o)
             if self.data.bib:
                 f.write(tex.bib_print+ "\n")
-            f.write(tex.end_word + "\n")
+            f.write(tex.end_word_o + "\n")
     
     @Result.safe(err_msg=True)
     def _create_latexmkrc(self):
