@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "texgen"
+version = "0.1.0"
+description = "個人用 LaTeX 專案快速建立工具"
+requires-python = ">=3.11" 
+
+[project.scripts]
+texgen = "texgen.main:cli"
