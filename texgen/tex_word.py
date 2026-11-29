@@ -1,0 +1,51 @@
+from .tex import istr, Word
+
+start_word = istr(r"\begin{document}")
+end_word = istr(r"\end{document}")
+interval = istr("")
+artical_set = istr(r"\documentclass[12pt]{article}")
+
+date = Word.date
+author = Word.author
+title = Word.title
+
+auto_include = Word.use_package([
+    ("geometry", "a4paper,margin=2cm"),
+    "setspace",
+    "indentfirst",
+    "graphicx",
+    "amsmath",
+    "amssymb",
+    "booktabs",
+    "threeparttable",
+    "subcaption",
+    "float",
+    "enumitem",
+    "zhnumber",
+    "graphbox",
+    "array"
+    ]) + Word.use_package(["hyperref"], behind=True)
+
+lua_cjk = (Word.use_package(["luatexja-fontspec"]))
+minted = (Word.use_package(["minted"]))
+bib = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
+        + Word(
+            outer_front=istr(r"\addbibresource{references.bib}"),
+            inner_back_word=istr(r"\printbibliography[title={references}]"),
+            help_word=istr("% [BibLaTeX 提示] 引用請用 \\parencite{key} 或 \\textcite{key}"),
+            ))
+
+
+def latexmkrc(minted: bool):
+    s = f"-shell-escape" if minted else ""
+    return fr"""#
+$pdf_mode = 4;
+
+$lualatex = 'lualatex {s} -file-line-error -halt-on-error -interaction=nonstopmode -synctex=1 %O %S';
+
+$bibtex_use = 2;
+
+$out_dir = 'build';
+
+$clean_ext = 'synctex.gz synctex.gz(busy) run.xml tex.bak bbl bcf fdb_latexmk fls nav snm vrb';
+"""

@@ -210,30 +210,30 @@ class TexProject():
     
     @Result.safe(err_msg=True)
     def _create_tex(self):
-        from . import  tex
+        from . import  tex_word
         tex_path = self.path / "main.tex"
         
-        s = tex.auto_include + tex.lua_cjk
+        s = tex_word.auto_include + tex_word.lua_cjk
         if self.data.bib:
-            s += tex.bib
+            s += tex_word.bib
         if self.data.minted:
-            s += tex.minted
+            s += tex_word.minted
         if self.data.author is not None:
-            s += tex.author(self.data.author, self.data.make_title)
+            s += tex_word.author(self.data.author, self.data.make_title)
         if self.data.title is not None:
-            s += tex.title(self.data.title, self.data.make_title)
+            s += tex_word.title(self.data.title, self.data.make_title)
         if self.data.date is not None:
-            s += tex.date(self.data.date, self.data.make_title)
+            s += tex_word.date(self.data.date, self.data.make_title)
 
         with tex_path.open(mode="w", encoding="utf-8") as f:
             f.write(s.unpack())
     
     @Result.safe(err_msg=True)
     def _create_latexmkrc(self):
-        from . import  tex
+        from . import  tex_word
         latexmkrc = self.path / ".latexmkrc"
         with latexmkrc.open(mode="w", encoding="utf-8") as f:
-            f.write(tex.latexmkrc(self.data.minted))
+            f.write(tex_word.latexmkrc(self.data.minted))
     
     @Result.safe(err_msg=True)
     def _create_bib(self):

@@ -34,11 +34,6 @@ class istr():
     def unpack(self) -> str:
         return (self.word or "")
 
-_start_word = istr(r"\begin{document}")
-_end_word = istr(r"\end{document}")
-_interval = istr("")
-artical_set = istr(r"\documentclass[12pt]{article}")
-
 _include_type: TypeAlias = str | tuple[str, str]
 @dataclass
 class IncludesType():
@@ -123,62 +118,19 @@ class Word():
         return self
     
     def unpack(self) -> str:
+        from .tex_word import start_word, end_word, artical_set, interval
         s = (artical_set 
              + self.include_word.unpack()
-             + _interval
+             + interval
              + self.outer_front
-             + _interval
-             + _start_word 
+             + interval
+             + start_word 
              + self.inner_front_word
              + (istr(r"\maketitle") if self.maketitle else istr())
-             + _interval
+             + interval
              + self.inner_back_word 
-             + _end_word 
-             + _interval
+             + end_word 
+             + interval
              + self.help_word
              )
         return s.unpack()
-
-date = Word.date
-author = Word.author
-title = Word.title
-
-auto_include = Word.use_package([
-    ("geometry", "a4paper,margin=2cm"),
-    "setspace",
-    "indentfirst",
-    "graphicx",
-    "amsmath",
-    "amssymb",
-    "booktabs",
-    "threeparttable",
-    "subcaption",
-    "float",
-    "enumitem",
-    "zhnumber",
-    "graphbox",
-    "array"
-    ]) + Word.use_package(["hyperref"], behind=True)
-
-lua_cjk = (Word.use_package(["luatexja-fontspec"]))
-minted = (Word.use_package(["minted"]))
-bib = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
-        + Word(
-            outer_front=istr(r"\addbibresource{references.bib}"),
-            inner_back_word=istr(r"\printbibliography[title={references}]"),
-            help_word=istr("% [BibLaTeX 提示] 引用請用 \\parencite{key} 或 \\textcite{key}"),
-            ))
-
-def latexmkrc(minted: bool):
-    s = f"-shell-escape" if minted else ""
-    return fr"""#
-$pdf_mode = 4;
-
-$lualatex = 'lualatex {s} -file-line-error -halt-on-error -interaction=nonstopmode -synctex=1 %O %S';
-
-$bibtex_use = 2;
-
-$out_dir = 'build';
-
-$clean_ext = 'synctex.gz synctex.gz(busy) run.xml tex.bak bbl bcf fdb_latexmk fls nav snm vrb';
-"""
