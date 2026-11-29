@@ -10,3 +10,6 @@ requires-python = ">=3.12"
 
 [project.scripts]
 texgen = "texgen.main:cli"
+
+[tool.setuptools]
+packages = ["texgen"]

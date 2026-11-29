@@ -9,7 +9,25 @@ date = Word.date
 author = Word.author
 title = Word.title
 
-auto_include = Word.use_package([
+# 所有 help word
+graphicx_help_word = """% [graphicx usage]
+% \\includegraphics[width=3cm, align=c]{image/picture.jpg}
+"""
+
+minted_help_word = """% [minted usage] 
+% \\begin{minted}[frame=lines, linenos, fontsize=\\small]{rust}
+% fn main()
+% {
+%     println!("using minted!");
+% }
+% \\end{minted}
+"""
+
+bib_help_word = """% [BibLaTeX usage] 
+% 引用使用 \\parencite{key} 或 \\textcite{key}
+"""
+
+auto_include = (Word.use_package([
     ("geometry", "a4paper,margin=2cm"),
     "setspace",
     "indentfirst",
@@ -24,15 +42,22 @@ auto_include = Word.use_package([
     "zhnumber",
     "graphbox",
     "array"
-    ]) + Word.use_package(["hyperref"], behind=True)
+    ]) 
+        + Word.use_package(["hyperref"], behind=True)
+        + Word(help_word=istr(graphicx_help_word))
+    )
 
 lua_cjk = (Word.use_package(["luatexja-fontspec"]))
-minted = (Word.use_package(["minted"]))
+
+minted = (Word.use_package(["minted"]) + Word(
+    help_word=istr(minted_help_word)
+))
+
 bib = ( Word.use_package([("biblatex", "backend=biber, style=apa")]) 
         + Word(
             outer_front=istr(r"\addbibresource{references.bib}"),
             inner_back_word=istr(r"\printbibliography[title={references}]"),
-            help_word=istr("% [BibLaTeX 提示] 引用請用 \\parencite{key} 或 \\textcite{key}"),
+            help_word=istr(bib_help_word),
             ))
 
 

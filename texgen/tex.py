@@ -33,7 +33,7 @@ class istr():
     
     def unpack(self) -> str:
         return (self.word or "")
-
+    
 _include_type: TypeAlias = str | tuple[str, str]
 @dataclass
 class IncludesType():
