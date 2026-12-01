@@ -2,20 +2,8 @@ import argparse
 from .result import Result
 from .new import new_runtime
 
-@Result.catch
-def main() -> Result[None, str]:
-    """help:
-    -q : 靜默執行
-    -ni: 不生成 image 資料夾
-    -nm: 不生成預設 title page
-    -b, --bib:  建立 bib 檔案
-    -n, --name: 指定資料夾名稱
-    -h, --help: 取得指令說明
-    -d, --date: 指定日期, 預設 `\\today`
-    -t, --title :   指定專案標題
-    -a, --author:   指定作者名稱
-    -m, --minted:   使用 minted 套件
-    -c, --compiler: 指定編譯器(尚未實作)"""
+@Result.safe(err_msg=True)
+def main():
     parser = argparse.ArgumentParser(description="latex 專案管理器")
     subparsers = parser.add_subparsers(dest="command", required=True, help="可用的子命令")
     parser_new = subparsers.add_parser("new", help="建立初始化環境")
@@ -36,7 +24,7 @@ def main() -> Result[None, str]:
 
     args.func(args)
     
-    return Result.Ok()
+
 def cli() -> None:
     main().match(
         ok=lambda _: None,
