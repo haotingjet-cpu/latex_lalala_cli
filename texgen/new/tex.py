@@ -41,6 +41,9 @@ class istr():
         new_word = "\n".join(func(line) for line in word.splitlines())
         return self.__class__(new_word)
     
+    def add_annotation(self) -> Self:
+        return self.each_line(lambda s: "% " + s)
+    
 _include_type: TypeAlias = str | tuple[str, str]
 
 @dataclass
@@ -139,6 +142,6 @@ class Word():
              + self.inner_back_word 
              + end_word 
              + interval
-             + self.help_word
+             + self.help_word.add_annotation()
              )
         return s.unpack()
