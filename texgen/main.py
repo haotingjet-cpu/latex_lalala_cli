@@ -1,6 +1,7 @@
 import argparse
 from .result import Result
 from .new import new_runtime
+from .test import all_test
 
 @Result.safe(err_msg=True)
 def main():
@@ -20,6 +21,9 @@ def main():
 
     parser_new.set_defaults(func=new_runtime)
     
+    parser_test = subparsers.add_parser("test", help="測試")
+    
+    parser_test.set_defaults(func=all_test)
     args = parser.parse_args()
 
     args.func(args)

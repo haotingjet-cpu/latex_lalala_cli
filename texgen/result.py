@@ -62,6 +62,11 @@ class Result(Generic[T, E]):
         if self._ok:
             return ok(self._value)
         return err(self._value)
+    
+    def map_err(self, op: Callable[[E], U]) -> "Result[T, U]":
+        if self._ok:
+            return Result.Ok(self._value)
+        return Result.Err(op(self._value))
 
     def q(self) -> T:
         """外層函式必需一定要加上 @Result.catch"""
