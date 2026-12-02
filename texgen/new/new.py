@@ -6,8 +6,8 @@ from argparse import Namespace
 
 @Result.catch
 def new(args: Namespace) -> Result[None, str]:
-    runarg = RunArg(arg=args)
-    runarg = runarg.process().q().check_p_to_defalt().q()
+    runarg = RunArg()
+    runarg = runarg.process(args).q().check_p_to_defalt().q()
     if runarg.to_display:
         runarg.display()
     if runarg.need:
@@ -111,8 +111,7 @@ class TexProject():
         return Result.Ok(self)
 
 class RunArg():
-    def __init__(self, arg: Namespace) -> None:
-        self._arg = arg
+    def __init__(self, ) -> None:
         self.need = True
         self.has_athor_date = False
         self.has_title = False
@@ -134,9 +133,8 @@ class RunArg():
     def _chose(a: str|None, b: str| None) -> str|None:
         return a if bool(a) else b
     
-    def process(self) -> Result[Self, str]:
+    def process(self, args: Namespace) -> Result[Self, str]:
         """將 args 轉成私有變數"""
-        args = self._arg
         self.data.name = self._chose(args.name,self.data.name)
         self.data.compiler = self._chose(args.compiler,self.data.compiler)
         self.data.author = self._chose(args.author,self.data.author)
@@ -152,6 +150,13 @@ class RunArg():
         self.need = True
         return Result.Ok(self)
 
+    @staticmethod
+    @Result.safe(err_msg=True)
+    def has_pygments() -> bool:
+        import shutil
+        import importlib.util
+        return bool(shutil.which("pygmentize")) and bool(importlib.util.find_spec("pygments"))
+    
     @Result.catch
     def check_p_to_defalt(self) -> Result[Self, str]:
         if self.data.date == "today":
@@ -161,13 +166,7 @@ class RunArg():
                 if not self.has_title:
                     return Result.Err("指定時間或作者後必定要指定 title")
         if self.data.minted:
-            @Result.safe(err_msg=True)
-            def has_pygments() -> bool:
-                import shutil
-                import importlib.util
-                return bool(shutil.which("pygmentize")) and bool(importlib.util.find_spec("pygments"))
-            
-            if not has_pygments().q():
+            if not self.has_pygments().q():
                 self.data.minted = False
                 print("指定要添加 minted 套件但系統並沒有安裝 pygmentize")
                 print("繼續輸出但不添加 minted")
