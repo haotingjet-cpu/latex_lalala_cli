@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Self, TypeAlias
+from typing import Self, TypeAlias, Callable
 
 class istr():
     def __init__(self, word=None) -> None:
@@ -34,7 +34,15 @@ class istr():
     def unpack(self) -> str:
         return (self.word or "")
     
+    def each_line(self, func: Callable[[str],str]) -> Self:
+        word = self.word
+        if word is None:
+            return self.__class__(None)
+        new_word = "\n".join(func(line) for line in word.splitlines())
+        return self.__class__(new_word)
+    
 _include_type: TypeAlias = str | tuple[str, str]
+
 @dataclass
 class IncludesType():
     include: list[_include_type] = field(default_factory=list)
