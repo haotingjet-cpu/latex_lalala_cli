@@ -15,7 +15,8 @@ class Test:
     test_list: list[tuple[Callable[..., Result[None, str]], str, Sequence[Any]]] = field(default_factory=list)
     
     def add(self, func: Callable[..., Result[None, str]], desc: str = "", *args: Any) -> Self:
-        self.test_list.append((func, desc, args))
+        actual_desc = desc or f"[{func.__name__}]"
+        self.test_list.append((func, actual_desc, args))
         return self
 
     def __add__(self, other: Self) -> Self:

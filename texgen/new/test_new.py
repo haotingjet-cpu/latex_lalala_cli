@@ -2,6 +2,7 @@ from ..result import Result
 from ..test import Test
 from .new import RunArg
 from argparse import Namespace
+from unittest.mock import patch
 
 def test_new() -> Test:
     test = Test()
@@ -47,7 +48,6 @@ def test_author_without_title_but_no_make_title() -> Result[None,str]:
 
 @Result.catch
 def minted_test() -> Result[None,str]:
-    from unittest.mock import patch
     with patch("shutil.which", return_value=None):
         res = RunArg.has_pygments().unwrap()
         if not res == False:
