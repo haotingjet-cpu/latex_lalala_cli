@@ -36,18 +36,36 @@ class ProjectData():
     
     def display(self) -> None:
         from datetime import datetime
-        tab = " " * 4
-        
-        print("project:")
-        print(tab + f"name:       {self.name}")
-        print(tab + f"date:       {self.date if self.date else datetime.now().date()}")
-        print(tab + f"author:     {self.author if self.author else "unknown"}")
-        print(tab + f"title:     {self.title if self.title else "unknown"}")
-        print(tab + f"compilor:   {self.compiler}")
-        print(tab + f"has .bib:   {self._bool_to_yes(self.bib)}")
-        print(tab + f"has image:  {self._bool_to_yes(self.image)}")
-        print(tab + f"use minted: {self._bool_to_yes(self.minted)}")
-    
+
+        CYAN = "\033[96m"
+        GREEN = "\033[92m"
+        YELLOW = "\033[93m"
+        GRAY = "\033[90m"
+        BOLD = "\033[1m"
+        RESET = "\033[0m"
+
+        def fmt_bool(b: bool) -> str:
+            return f"{GREEN}✔ yes{RESET}" if b else f"{GRAY}✘ no{RESET}"
+
+        def fmt_unknown(val: str | None) -> str:
+            return val if val else f"{GRAY}unknown{RESET}"
+
+        items = [
+            ("Name", f"{BOLD}{YELLOW}{self.name}{RESET}"),
+            ("Title", fmt_unknown(self.title)),
+            ("Author", fmt_unknown(self.author)),
+            ("Date", self.date if self.date else str(datetime.now().date())),
+            ("Compiler", self.compiler),
+            ("Has .bib", fmt_bool(self.bib)),
+            ("Has image", fmt_bool(self.image)),
+            ("Use minted", fmt_bool(self.minted)),
+        ]
+
+        print(f"\n{BOLD}{CYAN}╭─ Project Configuration ─────────────────╮{RESET}")
+        for key, val in items:
+            print(f"{CYAN}│{RESET} {BOLD}{key:<11}{RESET} : {val}")
+        print(f"{BOLD}{CYAN}╰─────────────────────────────────────────╯{RESET}\n")
+
     @staticmethod
     def _bool_to_yes(b: bool) -> str:
         return "yes" if b else "no"
