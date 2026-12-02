@@ -5,14 +5,16 @@ from .result import Result
 from argparse import Namespace
 
 def all_test(args: Namespace):
+    test = Test()
     from .new.test_new import test_new
-    test_new()
+    test += test_new()
+    test.run_test()
 
 @dataclass
 class Test:
     test_list: list[tuple[Callable[..., Result[None, str]], str, Sequence[Any]]] = field(default_factory=list)
     
-    def add(self, func: Callable[..., Any], desc: str = "", *args: Any) -> Self:
+    def add(self, func: Callable[..., Result[None, str]], desc: str = "", *args: Any) -> Self:
         self.test_list.append((func, desc, args))
         return self
 

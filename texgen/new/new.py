@@ -139,14 +139,15 @@ class RunArg():
         self.data.compiler = self._chose(args.compiler,self.data.compiler)
         self.data.author = self._chose(args.author,self.data.author)
         self.data.title = self._chose(args.title,self.data.title)
+        self.data.date = self._chose(args.date, self.data.date)
         self.data.bib = args.bib
         self.data.minted = args.minted
         self.data.image = args.image
-        self.make_title = args.make_title
+        self.data.make_title = args.make_title
         
         self.to_display = args.to_display
         self.has_title = bool(self.data.title)
-        self.has_athor_date = bool(self.data.author) and bool(self.data.date)
+        self.has_athor_date = bool(self.data.author) or bool(self.data.date)
         self.need = True
         return Result.Ok(self)
 
