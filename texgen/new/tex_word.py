@@ -48,6 +48,20 @@ auto_include = (Word.use_package([
     )
 
 lua_cjk = (Word.use_package(["luatexja-fontspec"]))
+xeCJK = (Word.use_package(["xeCJK"]))
+
+compiler_list: list[tuple[str, int, Word]] = [
+    ("pdflatex", 1, Word()),
+    ("lualatex", 4, lua_cjk),
+    ("xelatex", 5, xeCJK),
+]
+
+def get_chinese_package_from_mode(mode: int) -> Word:
+    for _ , cmode, word in compiler_list:
+        if mode == cmode:
+            return word
+    return Word()
+    
 
 minted = (Word.use_package(["minted"]) + Word(
     help_word=istr(minted_help_word)
@@ -61,12 +75,12 @@ bib = ( Word.use_package([("biblatex", "backend=biber, style=apa")])
             ))
 
 
-def latexmkrc(minted: bool):
+def latexmkrc(minted: bool, compiler: str, mode:int):
     s = f"-shell-escape" if minted else ""
     return fr"""#
-$pdf_mode = 4;
+$pdf_mode = {mode};
 
-$lualatex = 'lualatex {s} -file-line-error -halt-on-error -interaction=nonstopmode -synctex=1 %O %S';
+${compiler} = '{compiler} {s} -file-line-error -halt-on-error -interaction=nonstopmode -synctex=1 %O %S';
 
 $bibtex_use = 2;
 

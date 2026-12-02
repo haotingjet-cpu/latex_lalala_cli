@@ -3,6 +3,7 @@ from ..result import Result
 from pathlib import Path
 from typing import Self, overload
 from argparse import Namespace
+from . import  tex_word
 
 @Result.catch
 def new(args: Namespace) -> Result[None, str]:
@@ -26,6 +27,7 @@ def new_runtime(args: Namespace):
 class ProjectData():
     name:     str = "project"
     compiler: str = "lualatex"
+    mode: int     = -1
     author:  None | str = None
     date:    None | str = None
     title:   None | str = None
@@ -90,7 +92,7 @@ class TexProject():
         from . import tex_word
         tex_path = self.path / "main.tex"
         
-        s = tex_word.auto_include + tex_word.lua_cjk
+        s = tex_word.auto_include + tex_word.get_chinese_package_from_mode(self.data.mode)
         if self.data.bib:
             s += tex_word.bib
         if self.data.minted:
@@ -107,10 +109,9 @@ class TexProject():
     
     @Result.safe(err_msg=True)
     def _create_latexmkrc(self):
-        from . import  tex_word
         latexmkrc = self.path / ".latexmkrc"
         with latexmkrc.open(mode="w", encoding="utf-8") as f:
-            f.write(tex_word.latexmkrc(self.data.minted))
+            f.write(tex_word.latexmkrc(self.data.minted, self.data.compiler, self.data.mode))
     
     @Result.safe(err_msg=True)
     def _create_bib(self):
@@ -189,4 +190,11 @@ class RunArg():
                 self.data.minted = False
                 print("指定要添加 minted 套件但系統並沒有安裝 pygmentize")
                 print("繼續輸出但不添加 minted")
+        has_compiler = False
+        for compiler, mode, _ in tex_word.compiler_list:
+            if self.data.compiler == compiler:
+                has_compiler = True
+                self.data.mode = mode
+        if not has_compiler:
+            return Result.Err(f"不存在指定的編譯器 {self.data.compiler}")
         return Result.Ok(self)
