@@ -4,6 +4,22 @@ from pathlib import Path
 from typing import Self, overload
 from argparse import Namespace
 from . import  tex_word
+from argparse import ArgumentParser
+
+@Result.safe(err_msg=True)
+def create_grg_option(sub_argparser: ArgumentParser):
+    sub_argparser.add_argument("-q", action="store_false", help="靜默執行", dest="to_display")
+    sub_argparser.add_argument("-ni", action="store_false", help="不生成 image 資料夾", dest="image")
+    sub_argparser.add_argument("-nm", action="store_false", help="不生成 title page", dest="make_title")
+    sub_argparser.add_argument("-b", "--bib", action="store_true", help="是否引入 biblatex")
+    sub_argparser.add_argument("-n", "--name", type=str, default=None, help="資料夾名稱")
+    sub_argparser.add_argument("-d", "--date", type=str, default=None, help="作品日期")
+    sub_argparser.add_argument("-t", "--title", type=str, default=None, help="作品標題")
+    sub_argparser.add_argument("-a", "--author", type=str, default=None, help="作者名稱")
+    sub_argparser.add_argument("-m", "--minted" , action="store_true", help="使用 minted 套件")
+    sub_argparser.add_argument("-c", "--compiler", type=str, default="lualatex", help="使用的編譯器")
+    
+    sub_argparser.set_defaults(func=new_runtime)
 
 @Result.catch
 def new(args: Namespace) -> Result[None, str]:
