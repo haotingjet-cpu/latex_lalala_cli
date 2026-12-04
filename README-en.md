@@ -59,6 +59,8 @@ texgen new
 | `--minted` | `-m` | - | `False` | Enable `minted` package support |
 | `--compiler` | `-c` | `<COMPILER>` | `lualatex` | Specify the LaTeX compiler|
 
+compiler supported: [`lualatex`, `xelatex`, `pdflatex`]
+
 ### Example
 ```sh
 texgen new -n "my_latex_project" -a "athena" --bib --minted

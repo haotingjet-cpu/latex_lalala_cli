@@ -53,6 +53,8 @@ texgen new
 |`--minted`|`-m`| - | `False`| 添加使用 `minted`|
 |`--compiler`|`-c`| `<COMPILER>`| `lualatex`| 指定編譯器|
 
+支援的編譯器: [`lualatex`, `xelatex`, `pdflatex`]
+
 ### 範例
 ```sh
 texgen new -n "my_latex_project" -a "athena" --bib --minted
