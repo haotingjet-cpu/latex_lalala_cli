@@ -2,6 +2,7 @@ import argparse
 from .result import Result
 from .new import create_grg_option
 from .test import all_test
+from .build_cmd import create_build_opt
 
 @Result.safe(err_msg=True)
 def main():
@@ -11,6 +12,9 @@ def main():
     create_grg_option(parser_new)
     
     parser_test = subparsers.add_parser("test", help="測試")
+    
+    parser_build = subparsers.add_parser("build", help="編譯")
+    create_build_opt(parser_build)
     
     parser_test.set_defaults(func=all_test)
     args = parser.parse_args()

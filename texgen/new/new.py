@@ -2,9 +2,8 @@ from dataclasses import dataclass
 from ..result import Result
 from pathlib import Path
 from typing import Self, overload
-from argparse import Namespace
+from argparse import Namespace, ArgumentParser
 from . import  tex_word
-from argparse import ArgumentParser
 
 @Result.safe(err_msg=True)
 def create_grg_option(sub_argparser: ArgumentParser):
@@ -146,13 +145,13 @@ class TexProject():
         return Result.Ok(self)
 
 class RunArg():
-    def __init__(self, ) -> None:
+    def __init__(self) :
         self.need = True
         self.has_athor_date = False
         self.has_title = False
         self.to_display = True
         self.data = ProjectData()
-    
+
     def display(self):
         self.data.display()
     
