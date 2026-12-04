@@ -1,4 +1,4 @@
-[English](./README.md) | **繁體中文**
+[English](./README-en.md) | **繁體中文**
 # latex_lalala_cli
 一個用於快速建立 latex 專案的小工具
 
@@ -51,7 +51,7 @@ texgen new
 |`--date`|`-d`| `<DATE>`|`\today`|指定專案日期|
 |`--author`|`-a`| `<NAME>`|`None`|指定作者名稱|
 |`--minted`|`-m`| - | `False`| 添加使用 `minted`|
-|`--compiler`|`-c`| `<COMPILER>`| `lualatex`| 指定編譯器(尚未實作) |
+|`--compiler`|`-c`| `<COMPILER>`| `lualatex`| 指定編譯器|
 
 ### 範例
 ```sh

@@ -57,7 +57,7 @@ texgen new
 | `--date` | `-d` | `<DATE>` | `\today` | Specify the project date |
 | `--author` | `-a` | `<NAME>` | `None` | Specify the author's name |
 | `--minted` | `-m` | - | `False` | Enable `minted` package support |
-| `--compiler` | `-c` | `<COMPILER>` | `lualatex` | Specify the LaTeX compiler (Not yet implemented) |
+| `--compiler` | `-c` | `<COMPILER>` | `lualatex` | Specify the LaTeX compiler|
 
 ### Example
 ```sh
