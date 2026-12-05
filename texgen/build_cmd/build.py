@@ -1,108 +1,129 @@
 import subprocess
+from subprocess import Popen
 from pathlib import Path
 from argparse import ArgumentParser, Namespace
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from ..result import Result
 from typing import Self
 
 def create_build_opt(parser: ArgumentParser):
     parser.add_argument("--watch", action="store_true", help="開啟 pvc 監測模式", dest="watch")
-    parser.add_argument("--clean", action="store_true", help="清理快取檔案", dest="clean")
     parser.add_argument("-p", "--path", type=str, default=".", help="指定母資料夾", dest="folder_path")
     parser.set_defaults(func=build)
 
-def build(args: Namespace):
-    folder = Path(".")
+@Result.catch
+def build(args: Namespace)  -> Result[None, str] :
+    builder = Builder().process(mode=build_mode(),args=args).q()
+    print(builder)
+    builder.build()
+    return Result.Ok()
+
+def create_clean_opt(parser: ArgumentParser):
+    parser.add_argument("-p", "--path", type=str, default=".", help="指定母資料夾", dest="folder_path")
+    parser.set_defaults(func=clean)
+
+@Result.catch
+def clean(args: Namespace) -> Result[None, str]:
+    builder = Builder().process(mode=clean_mode(),args=args).q()
+    print(builder)
+    builder.clean()
+    return Result.Ok()
+
+def get_parent_folder(root: Path) -> Result[Path, str]:
+    matches = list(root.glob(".latexmkrc"))
+    if matches:
+        return Result.Ok(matches[0].parent)
     
-    matches = list(folder.glob(".latexmkrc"))
-    if not matches:
-        if (input("是否搜尋子資料夾")) == "y":
-            matches = come_on(folder=folder)
-            if not matches:
-                print("當前目錄下沒有可編譯 latex 專案")
-                return
-            first = matches[0]
-            
-    else:
-        first = matches[0]
-    print(f"在目錄 {first.parent} 發現可執行 latex 專案，即將開始編譯")
-    build_runtime(first.parent)
-
-
-def come_on(folder: Path) -> list[Path]:
-    found = list(folder.rglob(".latexmkrc"))
+    to_search = input("是否搜尋子資料夾? [y/n]")
+    if to_search.strip() not in ['y', 'Y', 'yes', "yes"]:
+        return Result.Err("用戶已拒絕對子目錄進行搜索")
+    
+    found = next(root.rglob(".latexmkrc"), None)
     
     if found:
-        return found
-    else:
-        return []
-        
-def build_runtime(parent: Path):
-    with subprocess.Popen(
-        ["latexmk"],
-        cwd=parent,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-        errors="replace"
-    ) as process:
-        assert process.stdout is not None
+        return Result.Ok(found.parent)
+    
+    return Result.Err(f"目錄 {root} 下沒有用來編譯的 .latexmkrc 檔案")
 
-        for raw_line in process.stdout:
-            line = raw_line.strip()
-            print(line)
-
-    if process.returncode != 0:
-        raise subprocess.CalledProcessError(process.returncode, process.args)
-
-class clean():
-    pass
-class watch():
-    pass
-class defalt_mode():
+class clean_mode():
     pass
 
 @dataclass
-class builder():
-    mode: clean | watch | defalt_mode = defalt_mode()
+class build_mode():
+    watch: bool = False
+    
+@dataclass
+class Builder():
+    mode: clean_mode | build_mode  = field(default_factory=build_mode)
     folder: Path = Path(".")
     
     @Result.catch
-    def process(self, args: Namespace)  -> Result[Self, str]:
-        """將終端機接收的參數轉換成自己的內部值
-
-        Args:
-            args (Namespace): argparse 提供的輸入
-
-        Returns:
-            Result[Self, str]: 自己、錯誤信息
-        """
-        is_watch = args.watch
-        is_clean = args.clean
-        self.mode = self._switch_mode(is_watch, is_clean).q()
-        if isinstance(args.folder_path, str) and not args.folder_path == "":
+    def process(self, mode: clean_mode | build_mode ,args: Namespace)  -> Result[Self, str]:
+        if isinstance(args.folder_path, str) and not args.folder_path == ".":
             self.folder = Path(args.folder_path) 
             
-        return Result.Ok(self)
-    
-    @staticmethod
-    def _switch_mode(is_watch: bool, is_clean: bool) -> Result[clean| watch| defalt_mode, str]:
-        """Clean Code 原則，這個用來透過兩個 bool 值決定此次執行的模式
-
-        Args:
-            is_watch (bool): _description_
-            is_clean (bool): _description_
-
-        Returns:
-            Result[clean| watch| defalt_mode, str]: _description_
-        """
-        if is_watch and is_clean:
-            return Result.Err("清理和監測模式不能同時開啟")
+        self.mode = mode
+        match self.mode:
+            case build_mode():
+                self.mode.watch = args.watch
+                return Result.Ok(self)
+            case clean_mode():
+                return Result.Ok(self)
+            
+    @Result.catch
+    def clean(self) -> Result[None, str]:
+        cmd = ["latexmk", "-c"]
         
-        if (is_watch) and (not is_clean):
-            return Result.Ok(watch())
-        elif (is_clean) and (not is_watch):
-            return Result.Ok(clean())
-        else:
-            return Result.Ok(defalt_mode())
+        folder = get_parent_folder(self.folder).q()
+        with subprocess.Popen(
+            cmd,
+            cwd=folder,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+            errors="replace"
+        ) as process:
+            assert process.stdout is not None
+
+            for raw_line in process.stdout:
+                line = raw_line.strip()
+                print(line)
+
+        if process.returncode != 0:
+            self._not_exit_zero(process).q() # 必然 Err
+        
+        return Result.Ok()
+    
+    @Result.catch
+    def build(self) -> Result[None, str]:
+        assert isinstance(self.mode, build_mode)
+        
+        folder = get_parent_folder(self.folder).q()
+        cmd = ["latexmk"] + (["-pvc"] if self.mode.watch else [])
+        print(*cmd)
+        with subprocess.Popen(
+            cmd,
+            cwd=folder,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+            errors="replace"
+        ) as process:
+            assert process.stdout is not None
+
+            for raw_line in process.stdout:
+                line = raw_line.strip()
+                print(line)
+
+        if process.returncode != 0:
+            self._not_exit_zero(process).q()
+        return Result.Ok()
+    
+    @Result.safe(err_msg=True)
+    @staticmethod
+    def _not_exit_zero(process: Popen[str]):
+        def _in():
+            raise subprocess.CalledProcessError(process.returncode, process.args)
+        _in()

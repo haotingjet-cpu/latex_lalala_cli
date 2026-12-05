@@ -2,7 +2,7 @@ import argparse
 from .result import Result
 from .new import create_grg_option
 from .test import all_test
-from .build_cmd import create_build_opt
+from .build_cmd import create_build_opt, create_clean_opt
 
 @Result.safe(err_msg=True)
 def main():
@@ -15,6 +15,9 @@ def main():
     
     parser_build = subparsers.add_parser("build", help="編譯")
     create_build_opt(parser_build)
+    
+    parser_clean = subparsers.add_parser("clean", help="清理暫存檔")
+    create_clean_opt(parser_clean)
     
     parser_test.set_defaults(func=all_test)
     args = parser.parse_args()
