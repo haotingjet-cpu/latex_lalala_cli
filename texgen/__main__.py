@@ -1,6 +1,6 @@
 import argparse
 from .result import Result
-from .new import create_grg_option
+from .new import create_new_option
 from .test import all_test
 from .build_cmd import create_build_opt, create_clean_opt
 
@@ -9,7 +9,7 @@ def main():
     parser = argparse.ArgumentParser(description="latex 專案管理器")
     subparsers = parser.add_subparsers(dest="command", required=True, help="可用的子命令")
     parser_new = subparsers.add_parser("new", help="建立初始化環境")
-    create_grg_option(parser_new)
+    create_new_option(parser_new)
     
     parser_test = subparsers.add_parser("test", help="測試")
     

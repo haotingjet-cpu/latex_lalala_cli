@@ -6,7 +6,7 @@ from argparse import Namespace, ArgumentParser
 from . import  tex_word
 
 @Result.safe(err_msg=True)
-def create_grg_option(sub_argparser: ArgumentParser):
+def create_new_option(sub_argparser: ArgumentParser):
     sub_argparser.add_argument("-q", action="store_false", help="靜默執行", dest="to_display")
     sub_argparser.add_argument("-ni", action="store_false", help="不生成 image 資料夾", dest="image")
     sub_argparser.add_argument("-nm", action="store_false", help="不生成 title page", dest="make_title")
