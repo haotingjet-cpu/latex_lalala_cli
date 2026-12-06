@@ -8,6 +8,10 @@ from typing import Self
 from .cmd_listener import abort_on_key,  KeyListener
 import sys
 
+YELLO = '\x1b[33m\x1b[1m'
+END = '\x1b[0m'
+
+
 def create_build_opt(parser: ArgumentParser):
     parser.add_argument("--watch", "-pvc", action="store_true", help="開啟 pvc 監測模式", dest="watch")
     parser.add_argument("-p", "--path", type=str, default=".", help="指定母資料夾", dest="folder_path")
@@ -16,7 +20,6 @@ def create_build_opt(parser: ArgumentParser):
 @Result.catch
 def build(args: Namespace)  -> Result[None, str] :
     builder = Builder().process(mode=BuildMode(),args=args).q()
-    print(builder)
     builder.build().q()
     return Result.Ok()
 
@@ -27,7 +30,6 @@ def create_clean_opt(parser: ArgumentParser):
 @Result.catch
 def clean(args: Namespace) -> Result[None, str]:
     builder = Builder().process(mode=CleanMode(),args=args).q()
-    print(builder)
     builder.clean().q()
     return Result.Ok()
 
@@ -74,10 +76,16 @@ class Builder():
                 abort_ctx.register(process)
                 assert process.stdout is not None
                 FRONT_AND_CLEAN = '\r\033[K'
-                
+                print(YELLO +'╭ ' + END + f"開始對 {folder} 處理")
                 for raw_line in process.stdout:
-                    line = raw_line.strip()
-                    sys.stdout.write(f"{FRONT_AND_CLEAN}{line}\n{KeyListener.help_word()}")
+                    raw_line = raw_line.strip()
+                    if raw_line == '-' * len(raw_line) and len(raw_line) > 0:
+                        line = YELLO +  "├─" + '─' * len(raw_line) * 3 +  END
+                    elif 'Warning' in raw_line:
+                        line = YELLO + "│ " + raw_line + END
+                    else:
+                        line = YELLO +  "│ " + END + raw_line
+                    sys.stdout.write(f"{FRONT_AND_CLEAN}{line}\n{YELLO + '╰▶ ' + END + KeyListener.help_word()}")
                     sys.stdout.flush()
                 print()
                 

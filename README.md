@@ -1,6 +1,18 @@
 [English](./README-en.md) | **繁體中文**
-# latex_lalala_cli
-一個用於快速建立 latex 專案的小工具
+
+<div align="center">
+    <div>
+    <h1>latex_lalala_cli</h1>
+    <h3>小型 latex 專案管理器，純 python 標準庫依賴，安裝簡便使用直覺</h3>
+    <p>告別麻煩的古老管理器，簡化複雜的 latex 建置語法</p>
+    </div>
+    <div>
+        <img alt="GitHub License" src="https://img.shields.io/github/license/haotingjet-cpu/latex_lalala_cli">
+        <img src="https://img.shields.io/badge/python-3670A0?style=flat-square&logo=python&logoColor=ffdd54" alt="Python">
+        <img src="https://img.shields.io/badge/-LaTeX-008080?style=flat&logo=latex&logoColor=white", alt="LaTex">
+        <img src="https://img.shields.io/badge/latexmk-008080?style=flat-square&logoColor=white">
+    </div>
+</div>
 
 ## 環境要求
 - python >= 3.12

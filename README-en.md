@@ -1,4 +1,4 @@
-**English** | [繁體中文](./README_zh-TW.md)
+**English** | [繁體中文](./README.md)
 # latex_lalala_cli
 A lightweight CLI tool for quickly scaffolding LaTeX projects.
 
