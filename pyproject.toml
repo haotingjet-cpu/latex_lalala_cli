@@ -11,5 +11,6 @@ requires-python = ">=3.12"
 [project.scripts]
 texgen = "texgen.__main__:cli"
 
-[tool.setuptools]
-packages = ["texgen"]
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["texgen*"]
