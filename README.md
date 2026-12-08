@@ -31,21 +31,14 @@
 - pygmentize
 
 ## 安裝方式
-如果有安裝 git:
+在環境中執行
 ```sh
-git clone https://github.com/haotingjet-cpu/latex_lalala_cli.git
+pip install latex-lalala-cli
 ```
-如果沒有安裝 git 請前往[專案連結](https://github.com/haotingjet-cpu/latex_lalala_cli)下載壓縮檔
-取得原始碼後
-```sh
-cd latex_lalala_cli
-pip install -e .
-```
-即可安裝
 
 ### 取消安裝
 ```sh
-pip uninstall texgen
+pip uninstall latex-lalala-cli
 ```
 
 ## 使用方法
