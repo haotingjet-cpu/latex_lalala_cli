@@ -18,6 +18,7 @@
 - python >= 3.12
 - latex compiler
 所有系統皆可以使用，但windows、mac用戶要注意是否有裝 latexmk。
+
 ### windows
 [官方網頁](https://strawberryperl.com/) 
 * 使用`MikTex`: 進入 `MiKTeX Console`後搜尋`latexmk`安裝
@@ -48,11 +49,13 @@ pip uninstall texgen
 ```
 
 ## 使用方法
+
+### 建立新專案
 以預設值建立專案
 ```
 texgen new
 ```
-### 參數選項
+#### 參數選項
 |選項|簡寫|參數|預設值|說明|
 |:---|:---|:---|:---|:---|
 | - |`-q`|-| `False`|靜默執行|
@@ -67,6 +70,19 @@ texgen new
 
 支援的編譯器: [`lualatex`, `xelatex`, `pdflatex`]
 
+### 編譯專案
+```
+texgen build
+```
+參數：
+`--watch`, `--pvc` 可持續追蹤檔案是否有變更，有變更自動編譯
+
+### 清理快取檔
+```
+texgen clean
+```
+將 `build/` 下清除除了 `main.pdf` 以外的編譯快取檔案
+
 ### 範例
 ```sh
 texgen new -n "my_latex_project" -a "athena" --bib --minted
@@ -79,18 +95,4 @@ project/
 ├── main.tex        # 主文件
 ├── references.bib  # 文獻參考檔 (需使用參數 -b, --bib)
 └── .latexmkrc      # 編譯設定
-```
-
-## latex 編譯方式
-單次編譯，在終端機輸入
-```
-latexmk main.tex
-```
-持續監測，檔案有變更就編譯
-```
-latexmk -pvc main.tex
-```
-清除編譯暫存檔
-```
-latexmk -c
 ```
