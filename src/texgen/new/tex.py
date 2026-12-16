@@ -49,13 +49,13 @@ class istr:
         return self.each_line(lambda s: "% " + s)
 
 
-type _IncludeType = str | tuple[str, str]
+type _IncludeTypes = str | tuple[str, str]
 
 
 @dataclass
 class IncludesType:
-    include: list[_IncludeType] = field(default_factory=list)
-    behind_include: list[_IncludeType] = field(default_factory=list)
+    include: list[_IncludeTypes] = field(default_factory=list)
+    behind_include: list[_IncludeTypes] = field(default_factory=list)
 
     def __add__(self, other: Self) -> Self:
         return self.__class__(
@@ -64,8 +64,8 @@ class IncludesType:
         )
 
     @staticmethod
-    def _keep_last_by_key(items: list[_IncludeType]):
-        dedup_map: dict[str, _IncludeType] = {}
+    def _keep_last_by_key(items: list[_IncludeTypes]):
+        dedup_map: dict[str, _IncludeTypes] = {}
         for item in reversed(items):
             key = item[0] if isinstance(item, tuple) else item
             if key not in dedup_map:
@@ -88,14 +88,14 @@ class IncludesType:
 @dataclass
 class Word:
     include_word: IncludesType = field(default_factory=IncludesType)
-    outer_front: istr = field(default_factory=istr())
-    inner_front_word: istr = field(default_factory=istr())
-    inner_back_word: istr = field(default_factory=istr())
-    help_word: istr = field(default_factory=istr())
+    outer_front: istr = field(default_factory=istr)
+    inner_front_word: istr = field(default_factory=istr)
+    inner_back_word: istr = field(default_factory=istr)
+    help_word: istr = field(default_factory=istr)
     maketitle: bool = False
 
     @classmethod
-    def use_package(cls, packages: list[_IncludeType], behind=False) -> Self:
+    def use_package(cls, packages: list[_IncludeTypes], behind=False) -> Self:
         if behind:
             return cls(include_word=IncludesType(behind_include=list(packages)))
         else:

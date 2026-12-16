@@ -92,14 +92,20 @@ class Test:
             try:
                 res = func(*args)
                 elapsed = (time.perf_counter() - t0) * 1000
+
+                def on_ok(
+                    _, desc: str = desc, elapsed: float = elapsed
+                ) -> tuple[bool, str, str, float]:
+                    return (True, desc, "", elapsed)
+
+                def on_err(
+                    s: str, desc: str = desc, elapsed: float = elapsed
+                ) -> tuple[bool, str, str, float]:
+                    return (False, desc, str(s), elapsed)
+
                 r: tuple[bool, str, str, float] = res.match(
-                    ok=lambda desc=desc, elapsed=elapsed: (True, desc, "", elapsed),
-                    err=lambda s, desc=desc, elapsed=elapsed: (
-                        False,
-                        desc,
-                        str(s),
-                        elapsed,
-                    ),
+                    ok=on_ok,
+                    err=on_err,
                 )
             except Exception as e:  # noqa: BLE001
                 elapsed = (time.perf_counter() - t0) * 1000

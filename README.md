@@ -22,7 +22,7 @@
 ### windows
 [官方網頁](https://strawberryperl.com/) 
 * 使用`MikTex`: 進入 `MiKTeX Console`後搜尋`latexmk`安裝
-* 使用`TeX Live`: cmd` 執行 `tlmgr install latexmk`
+* 使用`TeX Live`: cmd 執行 `tlmgr install latexmk`
 ### Mac
 * 使用 `MacTeX`: 預設有裝
 * 使用 `BasicTeX`: `sudo tlmgr update --self && sudo tlmgr install latexmk`

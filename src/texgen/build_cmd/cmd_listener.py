@@ -7,7 +7,7 @@ import threading
 import time
 from contextlib import contextmanager
 
-if is_w32 := (sys.platform == "win32"):
+if sys.platform == "win32":
     import msvcrt
 else:
     import select
@@ -21,18 +21,18 @@ class KeyListener:
         return "按 [q] 停止編譯、監聽"
 
     def __enter__(self):
-        if not is_w32:
+        if sys.platform != "win32":
             self.fd = sys.stdin.fileno()
             self.old_settings = termios.tcgetattr(self.fd)
             tty.setcbreak(self.fd)
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if not is_w32:
+        if sys.platform != "win32":
             termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old_settings)
 
     def get_key(self) -> str | None:
-        if is_w32:
+        if sys.platform == "win32":
             assert sys.platform == "win32"
             if msvcrt.kbhit():
                 return msvcrt.getch().decode("utf-8", errors="ignore")
@@ -55,7 +55,7 @@ class AbortContext:
         self.aborted = True
         if self.process and self.process.poll() is None:
             print("已強制停止程序")
-            if is_w32:
+            if sys.platform == "win32":
                 subprocess.run(
                     ["taskkill", "/F", "/T", "/PID", str(self.process.pid)],
                     stdout=subprocess.DEVNULL,
