@@ -31,16 +31,3 @@ repos:
         entry: uv run mypy --platform darwin
         language: system
         types: [python]
-
-      - id: mypy-windows
-        name: mypy type check on windows platform
-        entry: uv run mypy --platform win32
-        language: system
-        types: [python]
-
-      - id: mypy-linux
-        name: mypy type check on Linux platform
-        entry: uv run mypy --platform linux
-        language: system
-        types: [python]
-

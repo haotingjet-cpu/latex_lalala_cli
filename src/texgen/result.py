@@ -1,13 +1,6 @@
 from collections.abc import Callable
 from functools import wraps
-from typing import Any, Literal, ParamSpec, TypeVar, overload
-
-T = TypeVar("T")
-E = TypeVar("E")
-U = TypeVar("U")
-T_ok = TypeVar("T_ok")
-E_err = TypeVar("E_err")
-P = ParamSpec("P")
+from typing import Any, Literal, overload
 
 
 class _EarlyReturn(Exception):
@@ -27,7 +20,7 @@ class Result[T, E]:
     def Ok() -> "Result[None, Any]": ...
     @overload
     @staticmethod
-    def Ok(value: T_ok) -> "Result[T_ok, Any]": ...
+    def Ok[T_ok](value: T_ok) -> "Result[T_ok, Any]": ...
     @staticmethod
     def Ok(value: Any = None) -> "Result[Any, Any]":
         return Result(ok=True, value=value)
@@ -37,7 +30,7 @@ class Result[T, E]:
     def Err() -> "Result[Any, None]": ...
     @overload
     @staticmethod
-    def Err(error: E_err) -> "Result[Any, E_err]": ...
+    def Err[E_err](error: E_err) -> "Result[Any, E_err]": ...
     @staticmethod
     def Err(error: Any = None) -> "Result[Any, Any]":
         return Result(ok=False, value=error)
@@ -58,12 +51,12 @@ class Result[T, E]:
     def unwrap_or[U](self, default: U) -> T | U:
         return self._value if self._ok else default
 
-    def match(self, ok: Callable[[T], U], err: Callable[[E], U]) -> U:
+    def match[U](self, ok: Callable[[T], U], err: Callable[[E], U]) -> U:
         if self._ok:
             return ok(self._value)
         return err(self._value)
 
-    def map_err(self, op: Callable[[E], U]) -> "Result[T, U]":
+    def map_err[U](self, op: Callable[[E], U]) -> "Result[T, U]":
         if self._ok:
             return Result.Ok(self._value)
         return Result.Err(op(self._value))
@@ -75,7 +68,7 @@ class Result[T, E]:
         raise _EarlyReturn(self)
 
     @staticmethod
-    def catch(
+    def catch[**P, T_ok, E_err](
         func: Callable[P, "Result[T_ok, E_err]"],
     ) -> Callable[P, "Result[T_ok, E_err]"]:
         """搭配 .q() 使用，這是裝飾器"""
@@ -91,20 +84,20 @@ class Result[T, E]:
 
     @overload
     @staticmethod
-    def safe(
+    def safe[**P, T_ok](
         *exceptions: type[Exception],
         err_msg: Literal[True],
     ) -> Callable[[Callable[P, T_ok]], Callable[P, "Result[T_ok, str]"]]: ...
 
     @overload
     @staticmethod
-    def safe(
+    def safe[**P, T_ok](
         *exceptions: type[Exception],
         err_msg: Literal[False] = False,
     ) -> Callable[[Callable[P, T_ok]], Callable[P, "Result[T_ok, Exception]"]]: ...
 
     @staticmethod
-    def safe(
+    def safe[**P, T_ok](
         *exceptions: type[Exception],
         err_msg: bool = False,
     ) -> Callable[[Callable[P, T_ok]], Callable[P, "Result[T_ok, Any]"]]:
