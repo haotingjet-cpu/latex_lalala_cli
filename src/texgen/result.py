@@ -55,7 +55,7 @@ class Result[T, E]:
             return self._value
         raise RuntimeError(f"[panic] {self._value}")
 
-    def unwrap_or(self, default: T) -> T:
+    def unwrap_or[U](self, default: U) -> T | U:
         return self._value if self._ok else default
 
     def match(self, ok: Callable[[T], U], err: Callable[[E], U]) -> U:
