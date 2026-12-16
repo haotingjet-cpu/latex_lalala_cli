@@ -101,7 +101,7 @@ class Test:
                 def on_err(
                     s: str, desc: str = desc, elapsed: float = elapsed
                 ) -> tuple[bool, str, str, float]:
-                    return (False, desc, str(s), elapsed)
+                    return (False, desc, s, elapsed)
 
                 r: tuple[bool, str, str, float] = res.match(
                     ok=on_ok,

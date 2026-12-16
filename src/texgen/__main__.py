@@ -16,6 +16,7 @@ def main():
     create_new_option(parser_new)
 
     parser_test = subparsers.add_parser("test", help="測試")
+    parser_test.set_defaults(func=all_test)
 
     parser_build = subparsers.add_parser("build", help="編譯")
     create_build_opt(parser_build)
@@ -23,7 +24,6 @@ def main():
     parser_clean = subparsers.add_parser("clean", help="清理暫存檔")
     create_clean_opt(parser_clean)
 
-    parser_test.set_defaults(func=all_test)
     args = parser.parse_args()
 
     args.func(args)
