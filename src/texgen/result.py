@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from functools import wraps
-from typing import Any, Generic, Literal, ParamSpec, TypeVar, overload
+from typing import Any, Literal, ParamSpec, TypeVar, overload
 
 T = TypeVar("T")
 E = TypeVar("E")
@@ -17,7 +17,7 @@ class _EarlyReturn(Exception):
         self.result = result
 
 
-class Result(Generic[T, E]):
+class Result[T, E]:
     def __init__(self, ok: bool = True, value: Any = None) -> None:
         self._ok = ok
         self._value = value
@@ -62,7 +62,7 @@ class Result(Generic[T, E]):
         if self._ok:
             return ok(self._value)
         return err(self._value)
-    
+
     def map_err(self, op: Callable[[E], U]) -> "Result[T, U]":
         if self._ok:
             return Result.Ok(self._value)
@@ -75,7 +75,9 @@ class Result(Generic[T, E]):
         raise _EarlyReturn(self)
 
     @staticmethod
-    def catch(func: Callable[P, "Result[T_ok, E_err]"]) -> Callable[P, "Result[T_ok, E_err]"]:
+    def catch(
+        func: Callable[P, "Result[T_ok, E_err]"],
+    ) -> Callable[P, "Result[T_ok, E_err]"]:
         """搭配 .q() 使用，這是裝飾器"""
 
         @wraps(func)

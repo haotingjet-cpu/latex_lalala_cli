@@ -1,26 +1,25 @@
 # This file is made by Gemini
-from contextlib import contextmanager
 import os
 import signal
 import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
 
-if is_w32 := (sys.platform == 'win32'):
+if is_w32 := (sys.platform == "win32"):
     import msvcrt
 else:
     import select
     import termios
     import tty
 
+
 class KeyListener:
-    
     @staticmethod
     def help_word():
         return "按 [q] 停止編譯、監聽"
-    
-    
+
     def __enter__(self):
         if not is_w32:
             self.fd = sys.stdin.fileno()
@@ -34,9 +33,9 @@ class KeyListener:
 
     def get_key(self) -> str | None:
         if is_w32:
-            assert sys.platform == 'win32'
+            assert sys.platform == "win32"
             if msvcrt.kbhit():
-                return msvcrt.getch().decode('utf-8', errors='ignore')
+                return msvcrt.getch().decode("utf-8", errors="ignore")
         else:
             dr, _, _ = select.select([sys.stdin], [], [], 0)
             if dr:
@@ -61,6 +60,7 @@ class AbortContext:
                     ["taskkill", "/F", "/T", "/PID", str(self.process.pid)],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    check=True,
                 )
             else:
                 try:
@@ -70,7 +70,7 @@ class AbortContext:
 
 
 @contextmanager
-def abort_on_key(target_key: str = 'q'):
+def abort_on_key(target_key: str = "q"):
     ctx = AbortContext()
     stop_listening = threading.Event()
 

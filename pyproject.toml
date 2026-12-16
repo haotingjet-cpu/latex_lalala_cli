@@ -15,3 +15,9 @@ authors = [
 
 [project.scripts]
 texgen = "texgen.__main__:cli"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "ruff>=0.17.7",
+]

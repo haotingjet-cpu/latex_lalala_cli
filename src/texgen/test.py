@@ -1,20 +1,29 @@
 import time
-from typing import Callable, Self, Any, Sequence
-from dataclasses import dataclass, field
-from .result import Result
 from argparse import Namespace
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Self
+
+from .result import Result
+
 
 def all_test(args: Namespace):
     test = Test()
     from .new.test_new import test_new
+
     test += test_new()
     test.run_test()
 
+
 @dataclass
 class Test:
-    test_list: list[tuple[Callable[..., Result[None, str]], str, Sequence[Any]]] = field(default_factory=list)
-    
-    def add(self, func: Callable[..., Result[None, str]], desc: str = "", *args: Any) -> Self:
+    test_list: list[tuple[Callable[..., Result[None, str]], str, Sequence[Any]]] = (
+        field(default_factory=list)
+    )
+
+    def add(
+        self, func: Callable[..., Result[None, str]], desc: str = "", *args: Any
+    ) -> Self:
         actual_desc = desc or f"[{func.__name__}]"
         self.test_list.append((func, actual_desc, args))
         return self
@@ -34,7 +43,7 @@ class Test:
         results = self._test()
         total_time = (time.perf_counter() - start_time) * 1000
         self._display(results, total_time)
-    
+
     @staticmethod
     def _display(results: list[tuple[bool, str, str, float]], total_time: float):
         # 定義 ANSI 顏色與樣式
@@ -56,13 +65,13 @@ class Test:
             status = f"{GREEN}✔ PASS{RESET}" if is_ok else f"{RED}✘ FAIL{RESET}"
             time_str = f"{GRAY}({elapsed:.2f}ms){RESET}"
             print(f"{status} │ {desc} {time_str}")
-            
+
             if not is_ok and err_msg:
                 formatted_err = err_msg.replace("\n", "\n        ")
                 print(f"       {RED}└─▶{RESET} {YELLOW}{formatted_err}{RESET}")
 
         print(f"{GRAY}{'─' * 50}{RESET}")
-        
+
         summary_color = GREEN if failed == 0 else RED
         print(
             f"{BOLD}Summary:{RESET} "
@@ -84,12 +93,17 @@ class Test:
                 res = func(*args)
                 elapsed = (time.perf_counter() - t0) * 1000
                 r: tuple[bool, str, str, float] = res.match(
-                    ok=lambda _: (True, desc, "", elapsed),
-                    err=lambda s: (False, desc, str(s), elapsed)
+                    ok=lambda desc=desc, elapsed=elapsed: (True, desc, "", elapsed),
+                    err=lambda s, desc=desc, elapsed=elapsed: (
+                        False,
+                        desc,
+                        str(s),
+                        elapsed,
+                    ),
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 elapsed = (time.perf_counter() - t0) * 1000
                 r = (False, desc, f"Uncaught {type(e).__name__}: {e}", elapsed)
-                
+
             results.append(r)
         return results
