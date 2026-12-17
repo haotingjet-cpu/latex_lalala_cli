@@ -49,7 +49,7 @@ class istr:
         return self.each_line(lambda s: "% " + s)
 
 
-type _IncludeTypes = str | tuple[str, str]
+_IncludeTypes = str | tuple[str, str]
 
 
 @dataclass

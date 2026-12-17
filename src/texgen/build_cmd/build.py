@@ -142,7 +142,7 @@ class Builder:
 
     @Result.safe(err_msg=True)
     @staticmethod
-    def _not_exit_zero(process: Popen[str]):
+    def _not_exit_zero(process: Popen[str]) -> None:
         def _in():
             raise subprocess.CalledProcessError(process.returncode, process.args)
 
